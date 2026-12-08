@@ -268,6 +268,21 @@ test("verify --port with no value, or followed by a flag, exits 2 with the game'
   });
 });
 
+test("verify with a second --port exits 2 before anything runs", () => {
+  withRoot(two, (r) => {
+    const before = fs.readdirSync(r.cases("aaa"));
+    const v = r.run("verify", "aaa", "--port", "web", "--port", "other");
+    assert.equal(v.status, 2);
+    assert.equal(v.stderr.trim(), "rea-games: verify takes one --port, got: web other");
+    assert.equal(v.stdout, "");
+    const w = r.run("verify", "aaa", "--port=web", "--port", "other");
+    assert.equal(w.status, 2);
+    assert.equal(w.stderr.trim(), "rea-games: verify takes one --port, got: web other");
+    assert.equal(w.stdout, "");
+    assert.deepEqual(fs.readdirSync(r.cases("aaa")), before);
+  });
+});
+
 test("verify and pack with a second game name exit 2 before anything runs", () => {
   withRoot(two, (r) => {
     const before = fs.readdirSync(r.cases("aaa"));

@@ -114,13 +114,13 @@ async function main() {
   }
   if (cmd === "verify") {
     const positional = [];
-    let portName = null;
+    const ports = [];
     let portMissing = false;
     for (let i = 0; i < rest.length; i++) {
       const a = rest[i];
       if (a === "--port" || a.startsWith("--port=")) {
         const v = a === "--port" ? rest[++i] : a.slice("--port=".length);
-        if (v && !v.startsWith("-")) portName = v;
+        if (v && !v.startsWith("-")) ports.push(v);
         else portMissing = true;
       } else positional.push(a);
     }
@@ -129,7 +129,13 @@ async function main() {
       process.exitCode = 2;
       return;
     }
+    if (ports.length > 1) {
+      console.error(`rea-games: verify takes one --port, got: ${ports.join(" ")}`);
+      process.exitCode = 2;
+      return;
+    }
     const game = positional[0] || "all";
+    const portName = ports[0] ?? null;
     if (portMissing) {
       const known = game !== "all" && listGames(root).includes(game) ? loadGame(root, game).meta.ports : null;
       console.error(`--port needs a value${known ? ` (${game} has: ${Object.keys(known).join(", ")})` : ""}`);
